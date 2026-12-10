@@ -1,0 +1,16 @@
+{
+  "description": "Block bash commands that read secrets, private keys, or cloud credentials.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/block-sensitive-files.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
