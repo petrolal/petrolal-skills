@@ -1,0 +1,14 @@
+# Never commit credentials, tokens, or session state.
+.credentials.json
+settings.json
+settings.local.json
+.claude/settings.local.json
+
+# Secrets by convention
+.env
+.env.*
+*.pem
+*.key
+
+# Local scratch
+*.log

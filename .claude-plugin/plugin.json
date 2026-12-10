@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "petrolal-skills",
+  "description": "Personal Claude Code skills for real engineering: skill-writing discipline, plus reusable workflows. A plugin that updates itself.",
+  "author": {
+    "name": "Lucas Petrola"
+  },
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "productivity",
+    "skills",
+    "hooks"
+  ],
+  "skills": [
+    "./skills/productivity/writing-for-agents"
+  ]
+}

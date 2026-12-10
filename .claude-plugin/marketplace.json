@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "petrolal",
+  "description": "Personal Claude Code skills, hooks and agents.",
+  "owner": {
+    "name": "Lucas Petrola"
+  },
+  "plugins": [
+    {
+      "name": "petrolal-skills",
+      "source": "./",
+      "description": "Personal engineering and productivity skills for Claude Code.",
+      "category": "engineering",
+      "keywords": [
+        "skills",
+        "engineering",
+        "productivity",
+        "hooks"
+      ]
+    }
+  ]
+}
