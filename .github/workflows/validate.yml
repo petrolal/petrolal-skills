@@ -1,0 +1,119 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  frontmatter:
+    name: SKILL.md frontmatter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check frontmatter
+        run: python3 scripts/check_frontmatter.py
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every JSON file parses
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r f; do
+            jq -e . "$f" >/dev/null || { echo "::error file=$f::invalid JSON"; status=1; }
+          done < <(find . -name '*.json' -not -path './.git/*')
+          exit "$status"
+
+      - name: Marketplace entry name matches plugin name
+        run: |
+          set -euo pipefail
+          plugin=$(jq -r '.name' .claude-plugin/plugin.json)
+          entry=$(jq -r '.plugins[0].name' .claude-plugin/marketplace.json)
+          if [ "$plugin" != "$entry" ]; then
+            echo "::error::plugin.json name '$plugin' != marketplace entry name '$entry' (install id and namespace must agree)"
+            exit 1
+          fi
+
+      - name: No version field (commit-SHA versioning is deliberate)
+        run: |
+          set -euo pipefail
+          if jq -e 'has("version")' .claude-plugin/plugin.json >/dev/null; then
+            echo "::error::plugin.json has a version field; see README section Versioning"
+            exit 1
+          fi
+          if jq -e '.plugins[0] | has("version")' .claude-plugin/marketplace.json >/dev/null; then
+            echo "::error::marketplace entry has a version field; see README section Versioning"
+            exit 1
+          fi
+
+      - name: Every listed skill exists and has a SKILL.md
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r p; do
+            [ -f "$p/SKILL.md" ] || { echo "::error::listed skill missing SKILL.md: $p"; status=1; }
+          done < <(jq -r '.skills[]' .claude-plugin/plugin.json)
+          exit "$status"
+
+      - name: Promotion agrees in both directions
+        run: |
+          set -euo pipefail
+          status=0
+
+          # Every promoted skill is listed in the plugin, linked in the top-level README,
+          # and linked from its bucket README.
+          while IFS= read -r d; do
+            rel="./$d"
+            bucket=$(basename "$(dirname "$d")")
+            jq -e --arg p "$rel" '.skills | index($p)' .claude-plugin/plugin.json >/dev/null \
+              || { echo "::error::promoted skill not listed in plugin.json's skills array: $rel"; status=1; }
+            grep -qF "$rel" README.md \
+              || { echo "::error file=README.md::promoted skill not linked in the top-level README: $rel"; status=1; }
+            grep -qF "./$(basename "$d")" "skills/$bucket/README.md" \
+              || { echo "::error file=skills/$bucket/README.md::promoted skill not listed in its bucket README: $d"; status=1; }
+          done < <(find skills/engineering skills/productivity -type f -name SKILL.md -printf '%h\n' | sort)
+
+          # Nothing outside the promoted buckets may be listed in the plugin.
+          while IFS= read -r p; do
+            case "$p" in
+              ./skills/engineering/*|./skills/productivity/*) ;;
+              *) echo "::error::non-promoted skill listed in plugin.json: $p (see CLAUDE.md, Buckets)"; status=1 ;;
+            esac
+          done < <(jq -r '.skills[]' .claude-plugin/plugin.json)
+
+          exit "$status"
+
+      - name: Hook scripts are executable and reference CLAUDE_PLUGIN_ROOT
+        run: |
+          set -euo pipefail
+          status=0
+          while IFS= read -r s; do
+            [ -x "$s" ] || { echo "::error file=$s::hook script is not executable"; status=1; }
+          done < <(find scripts -type f -name '*.sh')
+          if ! grep -q 'CLAUDE_PLUGIN_ROOT' hooks/hooks.json; then
+            echo "::error file=hooks/hooks.json::hook commands must resolve via \${CLAUDE_PLUGIN_ROOT}, not an absolute path"
+            status=1
+          fi
+          exit "$status"
+
+      - name: Cross-agent installer runs
+        run: |
+          set -euo pipefail
+          bash -n scripts/install-local.sh
+          # Dry run into a throwaway root: proves it executes and finds every skill,
+          # without touching the runner's ~/.codex or ~/.agents.
+          scripts/install-local.sh --dry-run --targets agents --root "$RUNNER_TEMP/skills-root" \
+            | tee /dev/stderr | grep -q 'would link'

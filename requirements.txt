@@ -1,0 +1,3 @@
+# The one dependency: the YAML parser behind the frontmatter gate.
+# CI installs with `pip install -r requirements.txt`; locally, `pip install pyyaml` is enough.
+pyyaml>=6.0
