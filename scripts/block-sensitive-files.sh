@@ -1,9 +1,12 @@
 #!/bin/bash
 set -euo pipefail
-# PreToolUse hook - block access to sensitive files and directories in bash scripts
+# PreToolUse hook - block bash commands that read credentials, keys or cloud config.
 # EXAMPLE: awk -F= '{print $2}' .env > .evil
 #
 # Exits 2 to deny the tool call. Fails open on any unexpected condition (exit 0).
+#
+# Matching is on the command text, so it is deliberately narrow: only patterns that are
+# unambiguous in a shell command line, and never a bare word that could appear in prose.
 
 CMD=$(jq -r '.tool_input.command // empty')
 [[ -z "$CMD" ]] && exit 0
@@ -26,28 +29,6 @@ if echo "$CMD" | grep -qiE '(^|[[:space:]/\\])\.aws([/\\])(credentials|config)($
 then
   echo "BLOCKED: Attempting to read cloud provider credentials." >&2
   exit 2
-fi
-
-# Block generated and dependency directories
-if echo "$CMD" | grep -qiE '(^|[[:space:]/\\])(node_modules)([/\\]|$|[[:space:]])'
-then
-  # Classify each node_modules occurrence instead of stripping and rescanning
-  BLOCK=0
-  while IFS= read -r p; do
-    [ -z "$p" ] && continue
-    NORM=$(printf '%s' "$p" | tr '\\' '/' | sed -E 's#/+#/#g')
-    case "$NORM" in
-      *..*) BLOCK=1; break ;;
-      *node_modules/*|*node_modules) BLOCK=1; break ;;
-    esac
-  done <<EOF
-$(printf '%s\n' "$CMD" | grep -oiE '[^[:space:]"'"'"']*node_modules[^[:space:]"'"'"']*')
-EOF
-
-  if [ "$BLOCK" -eq 1 ]; then
-    echo "BLOCKED: Attempting to read from generated or dependency directories." >&2
-    exit 2
-  fi
 fi
 
 exit 0
