@@ -31,7 +31,9 @@ Call the Skill tool for "writing-for-agents", then for "codebase-design".
 ```
 
 Codex additionally needs `policy.allow_implicit_invocation: false` in an `agents/openai.yaml` beside
-the skill for the class to hold there — see [`.agents/invocation.md`](../.agents/invocation.md).
+the skill for the class to hold there — **unverified**, see
+[`.agents/invocation.md`](../.agents/invocation.md). Claude Code enforces the class on its own, which
+is what this repo designs for.
 
 ## Model-invoked (reusable discipline)
 

@@ -1,11 +1,12 @@
 # Scope
 
-This repo holds the Claude Code skills, hooks and agents I use day to day, plus the install path that
-makes Codex and Google Antigravity read the same skills from one copy. It is a personal collection,
-not a distribution: it exists so my own configuration has history, is backup-able, and can be
-installed on any machine with one command.
+This repo holds the Claude Code skills, hooks and agents I use day to day. It is built for Claude
+Code; Codex and Google Antigravity read the same skills through an export that is best-effort and
+unverified ([ADR 0006](./.agents/adr/0006-claude-code-is-the-product.md)). It is a personal
+collection, not a distribution: it exists so my own configuration has history, is backup-able, and
+can be installed on any machine with one command.
 
-The invariants that keep it consistent — buckets, promotion, per-harness frontmatter — are in
+The invariants that keep it consistent — buckets, promotion, the export's frontmatter rules — are in
 [`CLAUDE.md`](./CLAUDE.md). This file is the bar a change has to clear to get in at all.
 
 ## The bar

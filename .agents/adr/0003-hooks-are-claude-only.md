@@ -21,3 +21,10 @@ contract the script already implements. The README carries the TOML block that r
 - Installing the plugin **while** the same hook still sits in `~/.claude/settings.json` fires it
   twice per event: hooks have no prefix and registration is not deduplicated. Remove the
   `settings.json` copy after installing.
+
+## Update, 2026-12-10
+
+The asymmetry is worth stating plainly: the guard is Claude-only, the skills are not. Everything
+`install-local.sh` exports runs in Codex and Antigravity **without** it, so no skill may be written on
+the assumption that this hook is protecting it ([ADR 0006](./0006-claude-code-is-the-product.md)).
+The README now carries that where the export is described.

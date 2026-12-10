@@ -150,8 +150,8 @@ pair it with the positive target, so that attention lands on the behaviour wante
   edit. **Duplication** — one meaning in two places — costs maintenance and tokens both, and pushes that
   meaning's prominence on the hierarchy above its real rank. (The mirror image of a handle, which repeats
   a token deliberately and never the meaning.)
-  The **environment** is a source of truth too: `package.json` scripts, config files, the directory
-  layout, `--help` output. A document restating it is a **cache** — a copy of a lookup — and earns its
+  The **environment** is a source of truth too: `--help` output, config files, the directory layout, a
+  Makefile's targets. A document restating it is a **cache** — a copy of a lookup — and earns its
   load only where the lookup is expensive. Cache what the agent cannot find by looking: the convention
   nobody wrote down, the reason behind a choice, the gotcha no config confesses. One-file, one-command
   lookups belong to the environment, where they cannot go stale.

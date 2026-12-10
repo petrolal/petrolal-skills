@@ -26,18 +26,23 @@ Every bucket folder has a `README.md` listing every skill in it: the name linked
 one line each. The promoted buckets group their list into **User-invoked** and **Model-invoked**;
 the others use a flat list.
 
-## Three harnesses read every skill
+## Claude Code is the product
 
-Claude Code loads this repo as a plugin. Codex and Antigravity (`agy`) read the same
-`skills/**/SKILL.md` files through the shared roots [`scripts/install-local.sh`](./scripts/install-local.sh)
-links them into. That constrains every frontmatter:
+Claude Code loads this repo as a plugin — that is what this repo is for. Codex and Antigravity (`agy`)
+read the same `skills/**/SKILL.md` files through the roots
+[`scripts/install-local.sh`](./scripts/install-local.sh) links them into. The export is best-effort:
+it never constrains what a skill may do, and no invariant here rests on behaviour in a harness this
+repo does not verify ([ADR 0006](./.agents/adr/0006-claude-code-is-the-product.md)).
+
+Two rules come from the export rather than from Claude Code:
 
 - **`name` and `description` are both required.** Codex rejects a skill missing either; Antigravity
   requires `description`. Quote any value containing `": "`, or YAML eats it.
-- **`description` is the trigger surface.** It states what the skill is and the branches that
-  trigger it.
-- **Body under 500 lines.** Antigravity truncates past that, and the shared skill budget is 20,000
-  tokens across all of them.
+- **Body under 500 lines.** Reported as Antigravity's truncation point, unverified here; kept as a
+  budget, because a longer body is a sign its content belongs in a disclosed reference.
+
+`description` is the trigger surface for a model-invoked skill: it states what the skill is and the
+branches that trigger it. A user-invoked skill's description is a line for the human.
 
 `python3 scripts/check_frontmatter.py` parses every `SKILL.md` with a YAML parser tightened to the
 dialect the installers accept, so a skill that would be silently skipped on install fails here first.

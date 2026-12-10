@@ -15,10 +15,11 @@ claude plugin marketplace add petrolal/petrolal-skills
 claude plugin install petrolal-skills@petrolal
 ```
 
-## Codex and Antigravity — the skills
+## Codex and Antigravity — the export (best-effort)
 
 These harnesses do not read `.claude-plugin/`. They read skills from shared roots, so one script
-points them at this repo:
+points them at this repo. Nothing here is verified against a real session of either
+([ADR 0006](../.agents/adr/0006-claude-code-is-the-product.md)):
 
 ```bash
 git clone https://github.com/petrolal/petrolal-skills ~/Projects/Personal/petrolal-skills

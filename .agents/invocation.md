@@ -18,18 +18,19 @@ pulls in a user-invoked one has taken a decision the human was supposed to make.
 
 ## Per harness
 
-Invocation is the one thing that does not port cleanly, because each harness selects skills its own
-way.
+Invocation is the one thing that does not port cleanly, and Claude Code is the only harness where
+this repo verifies it ([ADR 0006](./adr/0006-claude-code-is-the-product.md)).
 
 | Harness | Reads skills here via | User-invoked enforced by |
 | --- | --- | --- |
-| Claude Code | the plugin (`.claude-plugin/`) | `disable-model-invocation: true` |
-| Codex | `~/.codex/skills/`, linked by `scripts/install-local.sh` | the same key, **plus** `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml` |
-| Antigravity (`agy`) | `.agents/skills/` or `~/.gemini/config/skills/`, linked by `scripts/install-local.sh` | the same key |
+| **Claude Code** — the product | the plugin (`.claude-plugin/`) | `disable-model-invocation: true` |
+| Codex — export, unverified | `~/.codex/skills/`, linked by `scripts/install-local.sh` | the same key, **plus** `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml` |
+| Antigravity (`agy`) — export, unverified | `.agents/skills/` or `~/.gemini/config/skills/`, linked by `scripts/install-local.sh` | unverified; assumed to be the same key |
 
-So a user-invoked skill needs **both** markers to hold on all three harnesses; a model-invoked skill
-needs neither. Whatever the class, `name` and `description` must both be present — Codex rejects a
-skill missing either.
+So on Claude Code the one key is enough; a user-invoked skill exported to Codex is assumed to need
+both. Whatever the class, `name` and `description` must both be present — that is what the *export*
+needs, not what Claude Code needs: Claude Code wants a `description` only on a model-invoked skill,
+where it is the trigger surface.
 
 The `agents/openai.yaml` policy key is **unverified on this machine**: no skill here is user-invoked
 yet, so nothing exercises it. Check it against a real Codex session before depending on it — and drop

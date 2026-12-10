@@ -36,3 +36,12 @@ Skills live in buckets (`engineering/` and `productivity/` promoted; `in-progres
 - Hooks are Claude-only; see [ADR 0003](./0003-hooks-are-claude-only.md).
 - Do **not** also symlink skills into `~/.claude/skills`: Claude Code would load each one twice, once
   via the plugin and once as `@skills-dir`.
+
+## Update, 2026-12-10
+
+Claude Code is the product; the other two are best-effort readers this repo does not verify
+([ADR 0006](./0006-claude-code-is-the-product.md)). The mechanics above are unchanged — the plugin
+still ships the promoted set, and `install-local.sh` still links every bucket into the shared roots —
+but the constraint no longer reads in both directions. A Claude Code capability that would cost the
+export is now *taken*, with the degradation named, rather than avoided. The `agents/openai.yaml` key
+for user-invoked skills stays unverified until a skill here exercises it.

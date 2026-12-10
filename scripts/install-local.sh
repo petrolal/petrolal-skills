@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Link the skills in this repo into the skill roots other agents read, so this
-# repo is the single source of truth for Codex, Antigravity, Copilot and others.
+# Link the skills in this repo into the skill roots other agents read, so the
+# same skills are reachable from Codex and Antigravity. Claude Code reads them
+# through the plugin; this script is the best-effort export (ADR 0006).
 #
 #   scripts/install-local.sh                  # ~/.agents/skills and ~/.codex/skills
 #   scripts/install-local.sh --dry-run        # show what would change, create nothing
@@ -142,5 +143,8 @@ else
 
 Skills only: hooks/hooks.json is read by Claude Code alone. Codex configures
 hooks as TOML in ~/.codex/config.toml - see README, "Codex and Antigravity".
+
+The skills linked here run without that guard: no skill may assume it is
+protecting it once exported.
 NOTE
 fi

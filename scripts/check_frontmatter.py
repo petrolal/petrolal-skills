@@ -74,8 +74,9 @@ def check_skill(skill: Path) -> None:
         flag(skill, "frontmatter is not a mapping of keys to values")
         return
 
-    # Both keys are mandatory: Codex refuses a skill missing either, Antigravity needs the
-    # description, and Claude Code cannot address a skill without its name.
+    # Both keys are mandatory for the export (ADR 0006): Codex refuses a skill missing either, and
+    # Antigravity needs the description. Claude Code needs the name alone, and a description only on
+    # a model-invoked skill, where it is the trigger surface.
     for key in ("name", "description"):
         value = data.get(key)
         if not isinstance(value, str) or not value.strip():

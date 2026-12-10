@@ -25,11 +25,13 @@ claude plugin install petrolal-skills@petrolal
 Once installed, skills are reachable as `/petrolal-skills:<skill-name>`. Everything inside this
 repo — skills, `hooks/hooks.json`, agents, commands — loads together.
 
-## Codex and Antigravity
+## Codex and Antigravity — best-effort export
 
-Claude Code reads this repo as a plugin. Codex and Google Antigravity (`agy`) do **not** read
-`.claude-plugin/`, but they read skills from the same shared roots, so one script makes this repo
-the single source of truth for all three:
+Claude Code is what this repo is built for. Codex and Google Antigravity (`agy`) do **not** read
+`.claude-plugin/`, but they read skills from the same shared roots, so one script points them at the
+same files. That costs nothing at runtime — but nothing here has been verified against a real session
+of either harness, and no rule in this repo depends on one
+([ADR 0006](./.agents/adr/0006-claude-code-is-the-product.md)):
 
 ```bash
 scripts/install-local.sh              # ~/.agents/skills and ~/.codex/skills
@@ -43,8 +45,13 @@ files or links it did not create are left alone and reported, never overwritten.
 bucket, drafts included — local development wants them. The *plugin* is the distribution, and ships
 only the promoted buckets.
 
-Codex requires `name` **and** `description` in frontmatter; Antigravity requires `description` — which
-is why every skill here carries both regardless of who reads it.
+Codex requires `name` **and** `description` in frontmatter, and Antigravity requires `description` —
+which is why every skill here carries both. That is a requirement of the *export*, not of Claude Code:
+on Claude Code a user-invoked skill's `description` is a line for you, not for the agent.
+
+The guard in `hooks/hooks.json` is **Claude-only**; the skills are not. Anything you export runs in
+Codex and Antigravity without it, so never write a skill on the assumption that hook is protecting it
+([ADR 0003](./.agents/adr/0003-hooks-are-claude-only.md)).
 
 Two things do not port:
 
@@ -60,15 +67,16 @@ Two things do not port:
   timeout = 10
   ```
 
-  The script itself ports unchanged: Codex hands it the same `tool_input.command` JSON on stdin and
-  treats exit 2 with a reason on stderr as a deny, which is exactly what it already does. See
-  [ADR 0003](./.agents/adr/0003-hooks-are-claude-only.md).
+  **Unverified here** — no Codex session has been checked against this repo, so read the block above
+  as a starting point, not a step this repo performs. The script is written to be portable: it reads
+  `tool_input.command` from stdin and exits 2 with a reason on stderr, which is Codex's documented
+  deny contract. See [ADR 0003](./.agents/adr/0003-hooks-are-claude-only.md).
 
 - **Plugin metadata.** Codex marketplaces are a different manifest format (Codex's own lives under
   `.agents/plugins/`), and `agy plugin install <dir>` *converts* a Claude Code plugin rather than
-  loading it as is — `agy plugin validate .` says so. `agy` also reads skills directly, from
-  `.agents/skills/` or its global `~/.gemini/config/skills/`. See
-  [ADR 0002](./.agents/adr/0002-ship-as-a-claude-code-plugin.md).
+  loading it as is. **Unverified here** — that `agy` line is its own reported output, not re-checked.
+  `agy` also reads skills directly, from `.agents/skills/` or its global `~/.gemini/config/skills/`.
+  See [ADR 0002](./.agents/adr/0002-ship-as-a-claude-code-plugin.md).
 
 Do **not** also symlink skills into `~/.claude/skills`: Claude Code would then load each skill
 twice, once through the plugin and once as `@skills-dir`.
@@ -104,9 +112,9 @@ The invocation class is the first decision, because it decides the cost
   description is always loaded. Use when the agent must reach it on its own, or another skill
   must.
 
-Then: skills stay thin, steps end on completion criteria, reference only some branches need is
-disclosed behind a pointer, and every line is checked for whether it changes behaviour versus the
-default. All of it is in
+Then: skills stay thin, steps end on a done-condition, reference only some branches need is disclosed
+behind a signpost, and every line is checked for whether it changes behaviour versus the default. All
+of it is in
 [`skills/productivity/writing-for-agents/SKILL.md`](./skills/productivity/writing-for-agents/SKILL.md).
 
 Copy [`docs/skill-template.md`](./docs/skill-template.md) to start. A skill is a **draft** until it
